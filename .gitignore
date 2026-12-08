@@ -1,0 +1,61 @@
+litex-env
+# cloned by scripts/setup_vm.sh
+/litex/
+/litex-boards/
+# litex_sim output
+/csr.json
+litedram
+liteeth
+litei2c
+liteiclink
+litejesd204b
+litepcie
+litesata
+litescope
+litesdcard
+litespi
+migen
+prog
+pythondata-cpu-lm32
+pythondata-cpu-minerva
+pythondata-cpu-mor1kx
+pythondata-cpu-naxriscv
+pythondata-cpu-sentinel
+pythondata-cpu-serv
+pythondata-cpu-vexiiriscv
+pythondata-cpu-vexriscv
+pythondata-cpu-vexriscv-smp
+pythondata-misc-tapcfg
+pythondata-misc-usb_ohci
+pythondata-software-compiler_rt
+pythondata-software-picolibc
+valentyusb
+boot/boot.bin
+boot/boot.elf
+boot/boot.elf.map
+boot/crt0.d
+boot/crt0.o
+boot/main.d
+boot/main.o
+build
+
+# --- PQC-DTLS project ---
+.DS_Store
+# firmware build products (objects, deps, maps) incl. the wolfSSL sources
+boot/**/*.o
+boot/**/*.d
+boot/*.elf
+boot/*.map
+boot/*.bin
+# generated from certs/ at build time; contains the device private key
+boot/certs.h
+# host server binary
+host/dtls_server
+# per-run scratch output of the scripts
+scripts/out/
+# private keys: regenerate the (test) PKI with scripts/gen_certs.sh 44 and
+# scripts/gen_neg_certs.sh
+certs/**/*-key.pem
+certs/**/*-key.der
+certs/**/*-key-priv.der
+certs/**/*.srl

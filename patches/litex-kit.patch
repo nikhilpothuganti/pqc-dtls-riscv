@@ -1,0 +1,318 @@
+diff --git a/litex/soc/software/bios/Makefile b/litex/soc/software/bios/Makefile
+index 947d64e6..3ede0a46 100755
+--- a/litex/soc/software/bios/Makefile
++++ b/litex/soc/software/bios/Makefile
+@@ -6,6 +6,8 @@ ifdef TFTP_SERVER_PORT
+ CFLAGS += -DTFTP_SERVER_PORT=$(TFTP_SERVER_PORT)
+ endif
+ 
++CFLAGS += -DBIOS_NO_PRINTS
++
+ OBJECTS = boot-helper.o	\
+ 	  boot.o			\
+ 	  helpers.o			\
+diff --git a/litex/soc/software/bios/main.c b/litex/soc/software/bios/main.c
+index b00a6920..56fa9376 100644
+--- a/litex/soc/software/bios/main.c
++++ b/litex/soc/software/bios/main.c
+@@ -115,6 +115,26 @@ __attribute__((__used__)) int main(int i, char **c)
+ 	printf(" (c) Copyright 2012-2025 Enjoy-Digital\n");
+ 	printf(" (c) Copyright 2007-2015 M-Labs\n");
+ 	printf("\n");
++
++	// printf("\n");
++	// printf("                                                                                                            \n");
++	// printf("                                                                                                            \n");
++	// printf("     ██████    ███████████            ███                         █████                 █████               \n");
++	// printf("   ███▒▒▒▒███ ▒█▒▒▒███▒▒▒█           ▒▒▒                         ▒▒███                 ▒▒███                \n");
++	// printf("  ███    ▒▒███▒   ▒███  ▒  ████████  ████  ████████    ██████     ▒███         ██████   ▒███████   █████    \n");
++	// printf(" ▒███     ▒███    ▒███    ▒▒███▒▒███▒▒███ ▒▒███▒▒███  ███▒▒███    ▒███        ▒▒▒▒▒███  ▒███▒▒███ ███▒▒     \n");
++	// printf(" ▒███   ██▒███    ▒███     ▒███ ▒▒▒  ▒███  ▒███ ▒███ ▒███ ▒███    ▒███         ███████  ▒███ ▒███▒▒█████    \n");
++	// printf(" ▒▒███ ▒▒████     ▒███     ▒███      ▒███  ▒███ ▒███ ▒███ ▒███    ▒███      █ ███▒▒███  ▒███ ▒███ ▒▒▒▒███   \n");
++	// printf("  ▒▒▒██████▒██    █████    █████     █████ ████ █████▒▒██████     ███████████▒▒████████ ████████  ██████    \n");
++	// printf("    ▒▒▒▒▒▒ ▒▒    ▒▒▒▒▒    ▒▒▒▒▒     ▒▒▒▒▒ ▒▒▒▒ ▒▒▒▒▒  ▒▒▒▒▒▒     ▒▒▒▒▒▒▒▒▒▒▒  ▒▒▒▒▒▒▒▒ ▒▒▒▒▒▒▒▒  ▒▒▒▒▒▒     \n");
++	// printf("                                                                                                            \n");
++	// printf("                                                                                                            \n");
++	// printf("                                                                                                            \n");
++    // printf("                                           Audit Port                                                       \n");
++	// printf("                                                                                                            \n");
++	// printf("                                                                                                            \n");
++	// printf("\n");
++
+ #ifndef CONFIG_BIOS_NO_BUILD_TIME
+ 	printf(" BIOS built on "__DATE__" "__TIME__"\n");
+ #endif
+diff --git a/litex/soc/software/bios/readline.h b/litex/soc/software/bios/readline.h
+index ff6fb492..e6a30022 100644
+--- a/litex/soc/software/bios/readline.h
++++ b/litex/soc/software/bios/readline.h
+@@ -7,6 +7,7 @@
+ #define CMD_LINE_BUFFER_SIZE	64
+ 
+ #define PROMPT "\e[92;1mlitex\e[0m> "
++// #define PROMPT "\e[92;1mHSM_Beta_Audit_Port\e[0m> "
+ 
+ #define ESC	27
+ 
+diff --git a/litex/soc/software/demo/demo.py b/litex/soc/software/demo/demo.py
+index bb773b3b..b5e53c34 100755
+--- a/litex/soc/software/demo/demo.py
++++ b/litex/soc/software/demo/demo.py
+@@ -13,32 +13,32 @@ import argparse
+ from litex.build.tools import replace_in_file
+ 
+ def main():
+-    parser = argparse.ArgumentParser(description="LiteX Bare Metal Demo App.")
++    parser = argparse.ArgumentParser(description="LiteX Bare Metal boot App.")
+     parser.add_argument("--build-path",                      help="Target's build path (ex build/board_name).", required=True)
+     parser.add_argument("--with-cxx",   action="store_true", help="Enable CXX support.")
+     parser.add_argument("--mem",        default="main_ram",  help="Memory Region where code will be loaded/executed.")
+     args = parser.parse_args()
+ 
+-    # Create demo directory
+-    os.makedirs("demo", exist_ok=True)
++    # Create boot directory
++    os.makedirs("boot", exist_ok=True)
+ 
+-    # Copy contents to demo directory
+-    os.system(f"cp {os.path.abspath(os.path.dirname(__file__))}/* demo")
+-    os.system("chmod -R u+w demo") # Nix specific: Allow linker script to be modified.
++    # Copy contents to boot directory
++    # os.system(f"cp {os.path.abspath(os.path.dirname(__file__))}/* boot")
++    # os.system("chmod -R u+w boot") # Nix specific: Allow linker script to be modified.
+ 
+     # Update memory region.
+-    replace_in_file("demo/linker.ld", "main_ram", args.mem)
++    replace_in_file("boot/linker.ld", "main_ram", args.mem)
+ 
+-    # Compile demo
++    # Compile boot
+     build_path = args.build_path if os.path.isabs(args.build_path) else os.path.join("..", args.build_path)
+-    os.system(f"export BUILD_DIR={build_path} && {'export WITH_CXX=1 &&' if args.with_cxx else ''} cd demo && make")
++    os.system(f"export BUILD_DIR={build_path} && {'export WITH_CXX=1 &&' if args.with_cxx else ''} cd boot && make")
+ 
+-    # Copy demo.bin
+-    os.system("cp demo/demo.bin ./")
++    # Copy boot.bin
++    os.system("cp boot/boot.bin ./")
+ 
+     # Prepare flash boot image.
+     python3 = sys.executable or "python3" # Nix specific: Reuse current Python executable if available.
+-    os.system(f"{python3} -m litex.soc.software.crcfbigen demo.bin -o demo.fbi --fbi --little") # FIXME: Endianness.
++    os.system(f"{python3} -m litex.soc.software.crcfbigen boot.bin -o boot.fbi --fbi --little") # FIXME: Endianness.
+ 
+ if __name__ == "__main__":
+     main()
+diff --git a/litex/soc/software/libfatfs/ffconf.h b/litex/soc/software/libfatfs/ffconf.h
+index e97340d4..de92f663 100644
+--- a/litex/soc/software/libfatfs/ffconf.h
++++ b/litex/soc/software/libfatfs/ffconf.h
+@@ -8,14 +8,14 @@
+ / Function Configurations
+ /---------------------------------------------------------------------------*/
+ 
+-#define FF_FS_READONLY	1
++#define FF_FS_READONLY	0 //Changed for write access
+ /* This option switches read-only configuration. (0:Read/Write or 1:Read-only)
+ /  Read-only configuration removes writing API functions, f_write(), f_sync(),
+ /  f_unlink(), f_mkdir(), f_chmod(), f_rename(), f_truncate(), f_getfree()
+ /  and optional writing functions as well. */
+ 
+ 
+-#define FF_FS_MINIMIZE	1
++#define FF_FS_MINIMIZE	0
+ /* This option defines minimization level to remove some basic API functions.
+ /
+ /   0: Basic functions are fully enabled.
+@@ -221,7 +221,7 @@
+ / System Configurations
+ /---------------------------------------------------------------------------*/
+ 
+-#define FF_FS_TINY		1
++#define FF_FS_TINY		0
+ /* This option switches tiny buffer configuration. (0:Normal or 1:Tiny)
+ /  At the tiny configuration, size of file object (FIL) is shrinked FF_MAX_SS bytes.
+ /  Instead of private sector buffer eliminated from the file object, common sector
+diff --git a/litex/soc/software/liblitesdcard/sdcard.c b/litex/soc/software/liblitesdcard/sdcard.c
+index d50eb430..b2c17b76 100644
+--- a/litex/soc/software/liblitesdcard/sdcard.c
++++ b/litex/soc/software/liblitesdcard/sdcard.c
+@@ -575,10 +575,43 @@ static DRESULT sd_disk_read(BYTE drv, BYTE *buf, LBA_t block, UINT count) {
+ 	return RES_OK;
+ }
+ 
++static DRESULT sd_disk_write(BYTE drv, BYTE *buf, LBA_t block, UINT count){
++	sdcard_write(block, count, buf);
++	return RES_OK;
++}
++
++static DRESULT sd_disk_ioctl(BYTE pdrv, BYTE cmd, void *buff)
++{
++    if (pdrv != 0)
++        return RES_PARERR;
++
++    switch(cmd) {
++        case CTRL_SYNC:
++            return RES_OK;
++
++        case GET_SECTOR_COUNT:
++            // if you don't know, return a high number
++            *(DWORD*)buff = 0x100000; 
++            return RES_OK;
++
++        case GET_SECTOR_SIZE:
++            *(WORD*)buff = 512;
++            return RES_OK;
++
++        case GET_BLOCK_SIZE:
++            *(DWORD*)buff = 1;
++            return RES_OK;
++    }
++
++    return RES_PARERR;
++}
++
+ static DISKOPS SdCardDiskOps = {
+ 	.disk_initialize = sd_disk_initialize,
+ 	.disk_status = sd_disk_status,
+ 	.disk_read = sd_disk_read,
++	.disk_write = sd_disk_write,
++	.disk_ioctl = sd_disk_ioctl,
+ };
+ 
+ void fatfs_set_ops_sdcard(void) {
+diff --git a/litex/soc/software/liblitesdcard/spisdcard.c b/litex/soc/software/liblitesdcard/spisdcard.c
+index 9cdc1bad..665ce958 100644
+--- a/litex/soc/software/liblitesdcard/spisdcard.c
++++ b/litex/soc/software/liblitesdcard/spisdcard.c
+@@ -8,6 +8,7 @@
+ #include <stdlib.h>
+ #include <string.h>
+ 
++#include <irq.h>
+ #include <generated/csr.h>
+ #include <generated/mem.h>
+ #include <generated/soc.h>
+@@ -298,14 +299,122 @@ static DRESULT spisd_disk_read(BYTE drv, BYTE *buf, LBA_t block, UINT count) {
+     return RES_OK;
+ }
+ 
++/*-----------------------------------------------------------------------*/
++/* SPI SDCard block write functions                                      */
++/*-----------------------------------------------------------------------*/
++
++static int spisdcard_write_block(const uint8_t *buf, uint8_t token)
++{
++    uint8_t resp;
++
++    // Ensure card is ready (wait for 0xFF)
++    while (spi_xfer(0xFF) != 0xFF);
++
++    // Send start token (0xFE normal / 0xFC multi / 0xFD stop)
++    spi_xfer(token);
++
++    if (token != 0xFD) {
++        // Write 512 bytes
++        for (int i = 0; i < 512; i++)
++            spi_xfer(buf[i]);
++
++        // Dummy CRC
++        spi_xfer(0xFF);
++        spi_xfer(0xFF);
++
++        // Read response token, must be 0bxxx00101
++        do {
++            resp = spi_xfer(0xFF);
++        } while (resp == 0x00);
++
++        if ((resp & 0x1F) != 0x05)
++            return 0; // ERROR
++    }
++
++    // Wait until card finishes internal write (returns 0xFF)
++    while (spi_xfer(0xFF) != 0xFF);
++
++    return 1; // SUCCESS
++}
++
++DRESULT spisd_disk_write(BYTE drv, const BYTE *buf, LBA_t block, UINT count)
++{
++    uint8_t cmd;
++
++    if (count == 0)
++        return RES_PARERR;
++
++    // Single-block = CMD24, multiple-block = CMD25
++    if (count > 1)
++        cmd = CMD25;
++    else
++        cmd = CMD24;
++
++    if (spisdcardsend_cmd(cmd, block) != 0) {
++        spisdcard_deselect();
++        return RES_ERROR;
++    }
++
++    // Write each block
++    while (count > 0) {
++        uint8_t token = (cmd == CMD25) ? 0xFC : 0xFE;  // CMD25 uses 0xFC start token
++
++        if (!spisdcard_write_block(buf, token))
++            break;
++
++        buf += 512;
++        count--;
++    }
++
++    // End multiple-block write
++    if (cmd == CMD25) {
++        // Stop Tran token = 0xFD
++        spisdcard_write_block(NULL, 0xFD);
++    }
++
++    spisdcard_deselect();
++
++    return (count == 0) ? RES_OK : RES_ERROR;
++}
++
++static DRESULT sd_disk_ioctl(BYTE pdrv, BYTE cmd, void *buff)
++{
++    if (pdrv != 0)
++        return RES_PARERR;
++
++    switch(cmd) {
++        case CTRL_SYNC:
++            return RES_OK;
++
++        case GET_SECTOR_COUNT:
++            // if you don't know, return a high number
++            *(DWORD*)buff = 0x100000; 
++            return RES_OK;
++
++        case GET_SECTOR_SIZE:
++            *(WORD*)buff = 512;
++            return RES_OK;
++
++        case GET_BLOCK_SIZE:
++            *(DWORD*)buff = 1;
++            return RES_OK;
++    }
++
++    return RES_PARERR;
++}
++
++
+ static DISKOPS SpiSdDiskOps = {
+ 	.disk_initialize = spisd_disk_initialize,
+ 	.disk_status = spisd_disk_status,
+ 	.disk_read = spisd_disk_read,
++    .disk_write = spisd_disk_write,
++    .disk_ioctl = sd_disk_ioctl,
+ };
+ 
+ void fatfs_set_ops_spisdcard(void) {
+ 	FfDiskOps = &SpiSdDiskOps;
+ }
+ 
++
+ #endif
